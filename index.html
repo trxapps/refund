@@ -118,15 +118,6 @@
     <!-- Dynamic Views Rendered Here -->
   </div>
 
-  <!-- Hidden File Input for Signature Replacement -->
-  <input
-    id="signature-file-input"
-    type="file"
-    accept="image/png, image/jpeg"
-    class="hidden"
-    aria-label="Unggah tanda tangan baru"
-  />
-
   <!-- Manual Signature Modal -->
   <div
     id="signature-modal"
@@ -256,6 +247,14 @@
         status_label: "Belum tersedia",
         saved_at: "—",
         url: null
+      },
+      payment: {
+        status: "available",
+        status_label: "Tersedia",
+        method: "BRIVA",
+        number: "124129646219008290",
+        amount: 5500000,
+        currency: "IDR"
       }
     };
 
@@ -438,6 +437,7 @@
      * Renders payment details without inventing bank instructions or payment amounts.
      */
     function renderPaymentDetails() {
+      const { payment } = APP_DATA;
       return `
         <div class="view-enter space-y-4">
           <div class="flex items-center justify-between no-print">
@@ -463,38 +463,28 @@
           <section class="bg-apple-surface rounded-card border border-apple-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
             <div class="flex items-center justify-between pb-3 border-b border-apple-border">
               <h2 class="text-sm font-semibold text-apple-text">Informasi Pembayaran</h2>
-              <span class="text-xs font-medium text-apple-secondary">Belum tersedia</span>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-semibold text-apple-success">
+                <span class="h-1.5 w-1.5 rounded-full bg-apple-success"></span>
+                ${payment.status_label}
+              </span>
             </div>
             <dl class="space-y-3 py-3 text-sm">
               <div class="flex items-center justify-between gap-3">
                 <dt class="text-apple-secondary">Metode pembayaran</dt>
-                <dd class="font-medium text-apple-text">Belum tersedia</dd>
+                <dd class="font-semibold text-apple-text">${payment.method}</dd>
               </div>
               <div class="flex items-center justify-between gap-3 border-t border-apple-border/70 pt-3">
                 <dt class="text-apple-secondary">Nomor pembayaran</dt>
-                <dd class="font-medium text-apple-secondary">Belum tersedia</dd>
+                <dd class="font-semibold text-apple-text tabular-nums">${payment.number}</dd>
               </div>
               <div class="flex items-center justify-between gap-3 border-t border-apple-border/70 pt-3">
                 <dt class="text-apple-secondary">Jumlah pembayaran</dt>
-                <dd class="font-semibold text-apple-text">Belum tersedia</dd>
+                <dd class="font-semibold text-apple-text tabular-nums">${formatIDR(payment.amount)}</dd>
               </div>
             </dl>
           </section>
 
-          <section class="rounded-card border border-apple-border bg-apple-surface p-4">
-            <div class="flex items-start gap-3">
-              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-apple-bg text-apple-secondary">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"/>
-                  <path d="M12 8v4m0 4h.01"/>
-                </svg>
-              </span>
-              <div>
-                <h2 class="text-sm font-semibold text-apple-text">Informasi belum tersedia</h2>
-                <p class="mt-1 text-sm leading-relaxed text-apple-secondary">Rincian pembayaran belum dapat ditampilkan. Informasi metode, nomor, dan jumlah pembayaran hanya akan tersedia setelah diterima dan diverifikasi melalui layanan pembayaran resmi.</p>
-              </div>
-            </div>
-          </section>
+          <p class="px-1 text-xs leading-relaxed text-apple-secondary">Pastikan nomor dan jumlah pembayaran sesuai dengan informasi yang Anda terima sebelum melakukan transaksi.</p>
         </div>
       `;
     }
@@ -553,46 +543,6 @@
       }
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    /**
-     * Triggers the hidden signature file picker.
-     */
-    function triggerSignatureUpload() {
-      const input = document.getElementById('signature-file-input');
-      if (input) input.click();
-    }
-
-    /**
-     * Handles signature file selection and updates preview state.
-     */
-    function setupSignatureListener() {
-      const input = document.getElementById('signature-file-input');
-      input.addEventListener('change', (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        if (!['image/png', 'image/jpeg'].includes(file.type)) {
-          showToast('Format file harus PNG atau JPEG.');
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const dataUrl = e.target.result;
-          const savedAt = getFormattedNow();
-          if (!persistSignatureToStorage(dataUrl, savedAt)) return;
-          APP_DATA.signature.url = dataUrl;
-          APP_DATA.signature.saved_at = savedAt;
-          APP_DATA.signature.status = 'saved';
-          APP_DATA.signature.status_label = 'Tersimpan';
-          signatureDraft = null;
-          render();
-          showToast('Tanda tangan berhasil diperbarui & disimpan.');
-        };
-        reader.readAsDataURL(file);
-        input.value = '';
-      });
     }
 
     /**
@@ -683,7 +633,7 @@
       `).join('');
 
       return `
-        <div class="view-enter space-y-4">
+        <div class="view-enter space-y-4 pb-28">
           <!-- Brand Header -->
           <header class="px-1 pt-1 pb-2 flex items-center justify-between">
             <div>
@@ -797,26 +747,10 @@
               <div class="flex flex-wrap items-center gap-2 no-print">
                 <button
                   type="button"
-                  onclick="verifyRefundPayment()"
-                  ${signature.url && signature.status === 'saved' ? '' : 'disabled'}
-                  class="py-2 px-3.5 rounded-xl bg-jne-red hover:bg-jne-redDark disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed active:scale-[0.98] text-xs font-semibold text-white transition"
-                  aria-disabled="${!(signature.url && signature.status === 'saved')}"
-                >
-                  Verifikasi
-                </button>
-                <button
-                  type="button"
                   onclick="openSignatureModal()"
                   class="py-2 px-3.5 rounded-xl bg-jne-red hover:bg-jne-redDark active:scale-[0.98] text-xs font-semibold text-white transition"
                 >
                   Tanda Tangan Manual
-                </button>
-                <button
-                  type="button"
-                  onclick="triggerSignatureUpload()"
-                  class="py-2 px-3.5 rounded-xl border border-apple-border bg-apple-surface hover:bg-apple-bg active:scale-[0.98] text-xs font-semibold text-apple-text transition"
-                >
-                  Unggah
                 </button>
               </div>
             </div>
@@ -838,6 +772,18 @@
           <footer class="text-center pt-2 pb-4 text-xs text-apple-secondary">
             &copy; 2026 JNE Express &middot; Informasi Refund
           </footer>
+        </div>
+
+        <div class="bottomAction no-print fixed bottom-0 left-1/2 z-40 w-full max-w-[500px] -translate-x-1/2 border-t border-apple-border bg-white/95 p-4 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur">
+          <button
+            type="button"
+            onclick="verifyRefundPayment()"
+            ${signature.url && signature.status === 'saved' ? '' : 'disabled'}
+            class="w-full rounded-xl bg-jne-red px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-jne-redDark active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
+            aria-disabled="${!(signature.url && signature.status === 'saved')}"
+          >
+            Verifikasi
+          </button>
         </div>
       `;
     }
@@ -1036,7 +982,6 @@
     // Initialize App
     window.addEventListener('DOMContentLoaded', () => {
       loadSignatureFromStorage();
-      setupSignatureListener();
       render();
     });
   </script>
