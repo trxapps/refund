@@ -195,14 +195,14 @@
         id: "JO0994751375",
         status: "pending_review",
         status_label: "Menunggu peninjauan",
-        total_amount: 30000000,
+        total_amount: 10000000,
         currency: "IDR",
         recipient_count: 1
       },
       customer: {
-        name: "Achmad Bahrin Nada",
-        phone: "6281559884250",
-        address: "Tokoh Bihil, jl. raya mojo, mojo, kediri, jawa timur 64162"
+        name: "DIKDIK HERDIANYAH",
+        phone: "",
+        address: ""
       },
       sender: {
         bank: "Artha Graha",
@@ -215,9 +215,9 @@
         {
           id: "refund_bank_1",
           bank: "BCA",
-          account_number: "03326939035",
-          account_holder: "Achmad Bahrinnada",
-          amount: 30000000,
+          account_number: "3211046200",
+          account_holder: "DIKDIK HERDIANYAH",
+          amount: 10000000,
           currency: "IDR",
           transaction: {
             type: "Pengembalian dana (refund)",
@@ -499,7 +499,7 @@
      */
     async function shareTransaction(account) {
       const shareText = [
-        `J&T EXPRESS - REVIEW TRANSAKSI`,
+        `JNE EXPRESS - REVIEW TRANSAKSI`,
         `Status: ${account.transaction.status}`,
         `No. Refund: ${APP_DATA.refund.id}`,
         `No. Referensi: ${account.transaction.reference_number}`,
@@ -629,11 +629,11 @@
               </div>
               <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5 border-t border-apple-border/70 pt-2.5">
                 <dt class="text-apple-secondary">Nomor Telepon</dt>
-                <dd class="font-medium text-apple-text tabular-nums sm:text-right">${customer.phone}</dd>
+                <dd class="font-medium text-apple-text tabular-nums sm:text-right">${customer.phone || "—"}</dd>
               </div>
               <div class="flex flex-col gap-0.5 border-t border-apple-border/70 pt-2.5">
                 <dt class="text-apple-secondary">Alamat</dt>
-                <dd class="font-medium text-apple-text leading-relaxed">${customer.address}</dd>
+                <dd class="font-medium text-apple-text leading-relaxed">${customer.address || "—"}</dd>
               </div>
             </dl>
           </section>
