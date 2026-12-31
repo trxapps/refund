@@ -67,7 +67,7 @@
       width: 100%;
       max-width: 500px;
       min-height: 100%;
-      padding: 16px;
+      padding: 16px 16px 112px;
     }
 
     .tabular-nums {
@@ -118,14 +118,6 @@
     <!-- Dynamic Views Rendered Here -->
   </div>
 
-  <!-- Hidden File Input for Signature Replacement -->
-  <input
-    id="signature-file-input"
-    type="file"
-    accept="image/png, image/jpeg"
-    class="hidden"
-    aria-label="Unggah tanda tangan baru"
-  />
 
   <!-- Manual Signature Modal -->
   <div
@@ -555,45 +547,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /**
-     * Triggers the hidden signature file picker.
-     */
-    function triggerSignatureUpload() {
-      const input = document.getElementById('signature-file-input');
-      if (input) input.click();
-    }
-
-    /**
-     * Handles signature file selection and updates preview state.
-     */
-    function setupSignatureListener() {
-      const input = document.getElementById('signature-file-input');
-      input.addEventListener('change', (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        if (!['image/png', 'image/jpeg'].includes(file.type)) {
-          showToast('Format file harus PNG atau JPEG.');
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const dataUrl = e.target.result;
-          const savedAt = getFormattedNow();
-          if (!persistSignatureToStorage(dataUrl, savedAt)) return;
-          APP_DATA.signature.url = dataUrl;
-          APP_DATA.signature.saved_at = savedAt;
-          APP_DATA.signature.status = 'saved';
-          APP_DATA.signature.status_label = 'Tersimpan';
-          signatureDraft = null;
-          render();
-          showToast('Tanda tangan berhasil diperbarui & disimpan.');
-        };
-        reader.readAsDataURL(file);
-        input.value = '';
-      });
-    }
 
     /**
      * Handles sharing transaction details with fallback to clipboard copy.
@@ -797,26 +750,10 @@
               <div class="flex flex-wrap items-center gap-2 no-print">
                 <button
                   type="button"
-                  onclick="verifyRefundPayment()"
-                  ${signature.url && signature.status === 'saved' ? '' : 'disabled'}
-                  class="py-2 px-3.5 rounded-xl bg-jne-red hover:bg-jne-redDark disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed active:scale-[0.98] text-xs font-semibold text-white transition"
-                  aria-disabled="${!(signature.url && signature.status === 'saved')}"
-                >
-                  Verifikasi
-                </button>
-                <button
-                  type="button"
                   onclick="openSignatureModal()"
                   class="py-2 px-3.5 rounded-xl bg-jne-red hover:bg-jne-redDark active:scale-[0.98] text-xs font-semibold text-white transition"
                 >
                   Tanda Tangan Manual
-                </button>
-                <button
-                  type="button"
-                  onclick="triggerSignatureUpload()"
-                  class="py-2 px-3.5 rounded-xl border border-apple-border bg-apple-surface hover:bg-apple-bg active:scale-[0.98] text-xs font-semibold text-apple-text transition"
-                >
-                  Unggah
                 </button>
               </div>
             </div>
@@ -835,9 +772,23 @@
           </section>
 
           <!-- Footer -->
+
           <footer class="text-center pt-2 pb-4 text-xs text-apple-secondary">
             &copy; 2026 JNE Express &middot; Informasi Refund
           </footer>
+
+          <!-- Bottom Action -->
+          <div id="bottomAction" class="fixed bottom-0 left-0 right-0 z-40 mx-auto w-full max-w-[500px] border-t border-apple-border bg-white/95 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur no-print">
+            <button
+              type="button"
+              onclick="verifyRefundPayment()"
+              ${signature.url && signature.status === 'saved' ? '' : 'disabled'}
+              class="w-full rounded-xl bg-jne-red px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-jne-redDark active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
+              aria-disabled="${!(signature.url && signature.status === 'saved')}"
+            >
+              Verifikasi
+            </button>
+          </div>
         </div>
       `;
     }
@@ -1036,7 +987,6 @@
     // Initialize App
     window.addEventListener('DOMContentLoaded', () => {
       loadSignatureFromStorage();
-      setupSignatureListener();
       render();
     });
   </script>
