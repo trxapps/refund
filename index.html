@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Informasi Refund - J&amp;T Express</title>
+  <title>Informasi Refund - JNE Express</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
@@ -18,7 +18,7 @@
             sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
           },
           colors: {
-            jnt: {
+            jne: {
               red: '#D71920',
               redDark: '#B5141A',
             },
@@ -159,7 +159,7 @@
           <button
             type="button"
             onclick="saveManualSignature()"
-            class="py-2 px-4 rounded-xl bg-jnt-red hover:bg-jnt-redDark text-xs font-semibold text-white transition shadow-sm"
+            class="py-2 px-4 rounded-xl bg-jne-red hover:bg-jne-redDark text-xs font-semibold text-white transition shadow-sm"
           >
             Simpan
           </button>
@@ -187,8 +187,8 @@
      */
     const APP_DATA = {
       app: {
-        name: "J&T Express Refund",
-        brand: "J&T Express",
+        name: "JNE Express Refund",
+        brand: "JNE Express",
         version: "1.0.0"
       },
       refund: {
@@ -208,7 +208,7 @@
         bank: "Artha Graha",
         bank_name: "Bank Artha Graha Internasional",
         bank_logo: "https://upload.wikimedia.org/wikipedia/commons/d/d1/Bank_Artha_Graha_Internasional.png",
-        name: "JNT Express",
+        name: "JNE Express",
         account_number: "9999088247295342"
       },
       refund_accounts: [
@@ -511,7 +511,7 @@
       if (navigator.share) {
         try {
           await navigator.share({
-            title: 'Review Transaksi - J&T Express',
+            title: 'Review Transaksi - JNE Express',
             text: shareText
           });
           return;
@@ -564,7 +564,7 @@
           <button
             type="button"
             onclick="navigateTo('transaction_review', { account_id: '${acc.id}' })"
-            class="w-full mt-1 py-2.5 px-4 rounded-xl bg-apple-bg hover:bg-[#EAEAEF] active:scale-[0.99] text-jnt-red text-sm font-semibold transition flex items-center justify-center gap-1.5"
+            class="w-full mt-1 py-2.5 px-4 rounded-xl bg-apple-bg hover:bg-[#EAEAEF] active:scale-[0.99] text-jne-red text-sm font-semibold transition flex items-center justify-center gap-1.5"
           >
             <span>Review Transaksi</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -587,8 +587,8 @@
           <header class="px-1 pt-1 pb-2 flex items-center justify-between">
             <div>
               <div class="flex items-center gap-2">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-jnt-red"></span>
-                <span class="text-xs font-bold tracking-wider uppercase text-jnt-red">J&amp;T Express</span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-jne-red"></span>
+                <span class="text-xs font-bold tracking-wider uppercase text-jne-red">JNE Express</span>
               </div>
               <h1 class="text-2xl font-semibold tracking-tight text-apple-text mt-1">Informasi Refund</h1>
               <p class="text-sm text-apple-secondary">Detail pengembalian dana</p>
@@ -697,7 +697,7 @@
                 <button
                   type="button"
                   onclick="openSignatureModal()"
-                  class="py-2 px-3.5 rounded-xl bg-jnt-red hover:bg-jnt-redDark active:scale-[0.98] text-xs font-semibold text-white transition"
+                  class="py-2 px-3.5 rounded-xl bg-jne-red hover:bg-jne-redDark active:scale-[0.98] text-xs font-semibold text-white transition"
                 >
                   Tanda Tangan Manual
                 </button>
@@ -726,7 +726,7 @@
 
           <!-- Footer -->
           <footer class="text-center pt-2 pb-4 text-xs text-apple-secondary">
-            &copy; 2026 J&amp;T Express &middot; Informasi Refund
+            &copy; 2026 JNE Express &middot; Informasi Refund
           </footer>
         </div>
       `;
@@ -748,7 +748,7 @@
               onclick="navigateTo('refund_detail')"
               class="inline-flex items-center gap-1.5 py-2 pr-3 pl-1.5 -ml-1.5 rounded-xl text-sm font-medium text-apple-text hover:bg-black/5 active:scale-[0.98] transition"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-jnt-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-jne-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m15 18-6-6 6-6"/>
               </svg>
               <span>Kembali</span>
@@ -768,7 +768,7 @@
                   onerror="this.onerror=null; this.src='https://placehold.co/180x40/FFFFFF/1D1D1F?text=Artha+Graha';"
                 />
               </div>
-              <p class="text-[11px] font-bold tracking-[0.18em] text-jnt-red uppercase">JNT EXPRESS</p>
+              <p class="text-[11px] font-bold tracking-[0.18em] text-jne-red uppercase">JNE EXPRESS</p>
               <p class="text-[11px] font-medium tracking-[0.14em] text-apple-secondary uppercase mt-0.5">Pengembalian Dana</p>
 
               <div class="mt-4 pt-4 border-t border-apple-border/70">
@@ -856,7 +856,7 @@
               <section class="rounded-xl bg-apple-bg p-4 text-center">
                 <p class="text-xs text-apple-secondary mb-1">Nominal refund</p>
                 <p class="text-3xl font-semibold tracking-tight text-apple-text tabular-nums">${formatIDR(account.amount)}</p>
-                <p class="text-[11px] font-bold tracking-[0.16em] text-jnt-red uppercase mt-2">JNT EXPRESS</p>
+                <p class="text-[11px] font-bold tracking-[0.16em] text-jne-red uppercase mt-2">JNE EXPRESS</p>
               </section>
 
               <!-- Disclaimer Notice -->
@@ -883,7 +883,7 @@
             <button
               type="button"
               id="btn-share-transaction"
-              class="py-3 px-4 rounded-xl bg-jnt-red hover:bg-jnt-redDark active:scale-[0.98] text-sm font-semibold text-white transition flex items-center justify-center gap-2 shadow-sm"
+              class="py-3 px-4 rounded-xl bg-jne-red hover:bg-jne-redDark active:scale-[0.98] text-sm font-semibold text-white transition flex items-center justify-center gap-2 shadow-sm"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="18" cy="5" r="3"/>
