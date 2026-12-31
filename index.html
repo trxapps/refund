@@ -40,11 +40,34 @@
     }
   </script>
   <style>
+    html,
     body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       background-color: #F5F5F7;
       color: #1D1D1F;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100%;
+      padding: 16px;
     }
 
     .tabular-nums {
@@ -88,10 +111,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center py-6 px-4 sm:py-10">
+<body>
 
   <!-- Main Centered App Shell (max-width 500px per design spec) -->
-  <div id="app" class="w-full max-w-[500px] print-container">
+  <div id="app" class="print-container">
     <!-- Dynamic Views Rendered Here -->
   </div>
 
@@ -237,7 +260,7 @@
     };
 
     const state = {
-      currentPage: 'refund_detail', // 'refund_detail' | 'transaction_review'
+      currentPage: 'refund_detail', // 'refund_detail' | 'transaction_review' | 'payment_details'
       selectedAccountId: null
     };
 
@@ -396,6 +419,84 @@
       closeSignatureModal();
       render();
       showToast('Tanda tangan manual disimpan.');
+    }
+
+    /**
+     * Opens payment details only after a signature has been saved successfully.
+     * Payment instructions remain unavailable until supplied by a trusted backend.
+     */
+    function verifyRefundPayment() {
+      if (!APP_DATA.signature.url || APP_DATA.signature.status !== 'saved') {
+        showToast('Simpan tanda tangan terlebih dahulu untuk melanjutkan.');
+        render();
+        return;
+      }
+      navigateTo('payment_details');
+    }
+
+    /**
+     * Renders payment details without inventing bank instructions or payment amounts.
+     */
+    function renderPaymentDetails() {
+      return `
+        <div class="view-enter space-y-4">
+          <div class="flex items-center justify-between no-print">
+            <button
+              type="button"
+              onclick="navigateTo('refund_detail')"
+              class="inline-flex items-center gap-1.5 py-2 pr-3 pl-1.5 -ml-1.5 rounded-xl text-sm font-medium text-apple-text hover:bg-black/5 active:scale-[0.98] transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-jne-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+              <span>Kembali</span>
+            </button>
+            <span class="text-xs font-medium text-apple-secondary">Detail Pembayaran</span>
+          </div>
+
+          <header class="px-1 pt-1 pb-2">
+            <p class="text-xs font-bold tracking-wider uppercase text-jne-red">JNE Express</p>
+            <h1 class="text-2xl font-semibold tracking-tight text-apple-text mt-1">Detail Pembayaran</h1>
+            <p class="text-sm text-apple-secondary">Informasi pembayaran terkait proses refund</p>
+          </header>
+
+          <section class="bg-apple-surface rounded-card border border-apple-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+            <div class="flex items-center justify-between pb-3 border-b border-apple-border">
+              <h2 class="text-sm font-semibold text-apple-text">Informasi Pembayaran</h2>
+              <span class="text-xs font-medium text-apple-secondary">Belum tersedia</span>
+            </div>
+            <dl class="space-y-3 py-3 text-sm">
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-apple-secondary">Metode pembayaran</dt>
+                <dd class="font-medium text-apple-text">Belum tersedia</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-t border-apple-border/70 pt-3">
+                <dt class="text-apple-secondary">Nomor pembayaran</dt>
+                <dd class="font-medium text-apple-secondary">Belum tersedia</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-t border-apple-border/70 pt-3">
+                <dt class="text-apple-secondary">Jumlah pembayaran</dt>
+                <dd class="font-semibold text-apple-text">Belum tersedia</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="rounded-card border border-apple-border bg-apple-surface p-4">
+            <div class="flex items-start gap-3">
+              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-apple-bg text-apple-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 8v4m0 4h.01"/>
+                </svg>
+              </span>
+              <div>
+                <h2 class="text-sm font-semibold text-apple-text">Informasi belum tersedia</h2>
+                <p class="mt-1 text-sm leading-relaxed text-apple-secondary">Rincian pembayaran belum dapat ditampilkan. Informasi metode, nomor, dan jumlah pembayaran hanya akan tersedia setelah diterima dan diverifikasi melalui layanan pembayaran resmi.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
     }
 
     /**
@@ -693,7 +794,16 @@
               <p class="text-xs text-apple-secondary tabular-nums">
                 Tersimpan pada ${signature.saved_at}
               </p>
-              <div class="flex items-center gap-2 no-print">
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button
+                  type="button"
+                  onclick="verifyRefundPayment()"
+                  ${signature.url && signature.status === 'saved' ? '' : 'disabled'}
+                  class="py-2 px-3.5 rounded-xl bg-jne-red hover:bg-jne-redDark disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed active:scale-[0.98] text-xs font-semibold text-white transition"
+                  aria-disabled="${!(signature.url && signature.status === 'saved')}"
+                >
+                  Verifikasi
+                </button>
                 <button
                   type="button"
                   onclick="openSignatureModal()"
@@ -911,6 +1021,13 @@
           const account = APP_DATA.refund_accounts.find((a) => a.id === state.selectedAccountId) || APP_DATA.refund_accounts[0];
           shareBtn.addEventListener('click', () => shareTransaction(account));
         }
+      } else if (state.currentPage === 'payment_details') {
+        if (!APP_DATA.signature.url || APP_DATA.signature.status !== 'saved') {
+          state.currentPage = 'refund_detail';
+          app.innerHTML = renderRefundDetail();
+          return;
+        }
+        app.innerHTML = renderPaymentDetails();
       } else {
         app.innerHTML = renderRefundDetail();
       }
