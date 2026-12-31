@@ -133,7 +133,7 @@
 
       <div class="p-4 bg-[#FAFAFC]">
         <div class="relative w-full h-48 rounded-xl border border-dashed border-gray-300 bg-white overflow-hidden touch-none">
-          <canvas id="signature-pad" class="w-full h-full cursor-crosshair block"></canvas>
+          <canvas id="signature-pad" class="w-full h-full cursor-crosshair block" style="touch-action: none"></canvas>
           <div id="signature-pad-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-apple-secondary/60 select-none">
             Tanda tangan di sini
           </div>
@@ -241,11 +241,12 @@
       selectedAccountId: null
     };
 
-    const SIGNATURE_STORAGE_KEY = 'jnt_refund_signature_JO0994751375';
+    const SIGNATURE_STORAGE_KEY = `jnt_refund_signature_${APP_DATA.refund.id}`;
     let padCanvas = null;
     let padCtx = null;
     let isDrawing = false;
     let hasDrawn = false;
+    let signatureDraft = null;
 
     /**
      * Loads saved signature from localStorage if available.
@@ -275,13 +276,16 @@
           SIGNATURE_STORAGE_KEY,
           JSON.stringify({ url: dataUrl, saved_at: savedAt })
         );
+        return true;
       } catch (err) {
         console.warn('Gagal menyimpan tanda tangan ke localStorage:', err);
+        showToast('Tanda tangan gagal disimpan. Penyimpanan browser mungkin penuh atau dibatasi.');
+        return false;
       }
     }
 
     /**
-     * Initializes the manual signature canvas with DPR scaling and mouse/touch listeners.
+     * Initializes the signature canvas with DPR scaling and unified pointer events.
      */
     function initSignaturePad() {
       padCanvas = document.getElementById('signature-pad');
@@ -289,9 +293,9 @@
 
       const rect = padCanvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
+      const previousDraft = signatureDraft;
       padCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
       padCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-
       padCtx = padCanvas.getContext('2d');
       padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       padCtx.lineCap = 'round';
@@ -299,46 +303,54 @@
       padCtx.lineWidth = 2.4;
       padCtx.strokeStyle = '#1D1D1F';
 
-      const getPoint = (e) => {
-        const r = padCanvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - r.left, y: clientY - r.top };
+      if (previousDraft) {
+        const image = new Image();
+        image.onload = () => {
+          padCtx.drawImage(image, 0, 0, rect.width, rect.height);
+          hasDrawn = true;
+          const hint = document.getElementById('signature-pad-hint');
+          if (hint) hint.classList.add('hidden');
+        };
+        image.src = previousDraft;
+      }
+
+      const getPoint = (event) => {
+        const bounds = padCanvas.getBoundingClientRect();
+        return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      };
+      const finishDraw = (event) => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (event && padCanvas.hasPointerCapture(event.pointerId)) {
+          padCanvas.releasePointerCapture(event.pointerId);
+        }
+        signatureDraft = padCanvas.toDataURL('image/png');
       };
 
-      const startDraw = (e) => {
-        e.preventDefault();
+      padCanvas.onpointerdown = (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        event.preventDefault();
+        padCanvas.setPointerCapture(event.pointerId);
         isDrawing = true;
         hasDrawn = true;
         const hint = document.getElementById('signature-pad-hint');
         if (hint) hint.classList.add('hidden');
-        const pt = getPoint(e);
+        const point = getPoint(event);
         padCtx.beginPath();
-        padCtx.moveTo(pt.x, pt.y);
-      };
-
-      const draw = (e) => {
-        if (!isDrawing) return;
-        e.preventDefault();
-        const pt = getPoint(e);
-        padCtx.lineTo(pt.x, pt.y);
+        padCtx.moveTo(point.x, point.y);
+        padCtx.lineTo(point.x + 0.1, point.y + 0.1);
         padCtx.stroke();
       };
-
-      const endDraw = () => {
+      padCanvas.onpointermove = (event) => {
         if (!isDrawing) return;
-        isDrawing = false;
-        padCtx.closePath();
+        event.preventDefault();
+        const point = getPoint(event);
+        padCtx.lineTo(point.x, point.y);
+        padCtx.stroke();
       };
-
-      padCanvas.onmousedown = startDraw;
-      padCanvas.onmousemove = draw;
-      window.onmouseup = endDraw;
-
-      padCanvas.ontouchstart = startDraw;
-      padCanvas.ontouchmove = draw;
-      padCanvas.ontouchend = endDraw;
-      padCanvas.ontouchcancel = endDraw;
+      padCanvas.onpointerup = finishDraw;
+      padCanvas.onpointercancel = finishDraw;
+      padCanvas.onlostpointercapture = () => { isDrawing = false; };
     }
 
     function openSignatureModal() {
@@ -346,9 +358,8 @@
       if (!modal) return;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      hasDrawn = false;
       const hint = document.getElementById('signature-pad-hint');
-      if (hint) hint.classList.remove('hidden');
+      if (hint) hint.classList.toggle('hidden', Boolean(signatureDraft));
       setTimeout(() => initSignaturePad(), 30);
     }
 
@@ -364,6 +375,7 @@
       const dpr = window.devicePixelRatio || 1;
       padCtx.clearRect(0, 0, padCanvas.width / dpr, padCanvas.height / dpr);
       hasDrawn = false;
+      signatureDraft = null;
       const hint = document.getElementById('signature-pad-hint');
       if (hint) hint.classList.remove('hidden');
     }
@@ -375,11 +387,12 @@
       }
       const dataUrl = padCanvas.toDataURL('image/png');
       const savedAt = getFormattedNow();
+      if (!persistSignatureToStorage(dataUrl, savedAt)) return;
       APP_DATA.signature.url = dataUrl;
       APP_DATA.signature.saved_at = savedAt;
       APP_DATA.signature.status = 'saved';
       APP_DATA.signature.status_label = 'Tersimpan';
-      persistSignatureToStorage(dataUrl, savedAt);
+      signatureDraft = dataUrl;
       closeSignatureModal();
       render();
       showToast('Tanda tangan manual disimpan.');
@@ -467,11 +480,12 @@
         reader.onload = (e) => {
           const dataUrl = e.target.result;
           const savedAt = getFormattedNow();
+          if (!persistSignatureToStorage(dataUrl, savedAt)) return;
           APP_DATA.signature.url = dataUrl;
           APP_DATA.signature.saved_at = savedAt;
           APP_DATA.signature.status = 'saved';
           APP_DATA.signature.status_label = 'Tersimpan';
-          persistSignatureToStorage(dataUrl, savedAt);
+          signatureDraft = null;
           render();
           showToast('Tanda tangan berhasil diperbarui & disimpan.');
         };
