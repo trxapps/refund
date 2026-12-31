@@ -221,7 +221,7 @@
           currency: "IDR",
           transaction: {
             type: "Pengembalian dana (refund)",
-            date: "13.27 7 12 2026",
+            date: getFormattedNow(),
             reference_number: "58372914",
             note: "Belum ada catatan",
             status: "SUCCESS"
@@ -432,7 +432,7 @@
      * Formats current date/time in DD/MM/YYYY, HH.mm.ss (id-ID).
      */
     function getFormattedNow() {
-      const now = new Date();
+      const now = new Date(Date.now());
       const dd = String(now.getDate()).padStart(2, '0');
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const yyyy = now.getFullYear();
