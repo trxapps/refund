@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informasi Refund - J&amp;T Express</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            jnt: {
+              red: '#D71920',
+              redDark: '#B5141A',
+            },
+            apple: {
+              bg: '#F5F5F7',
+              surface: '#FFFFFF',
+              text: '#1D1D1F',
+              secondary: '#86868B',
+              border: '#E5E5EA',
+              success: '#248A3D',
+              warning: '#B7791F',
+            }
+          },
+          borderRadius: {
+            card: '14px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Smooth view transitions */
+    .view-enter {
+      animation: fadeSlideIn 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Print / PDF Styles */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #E5E5EA !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-6 px-4 sm:py-10">
+
+  <!-- Main Centered App Shell (max-width 500px per design spec) -->
+  <div id="app" class="w-full max-w-[500px] print-container">
+    <!-- Dynamic Views Rendered Here -->
+  </div>
+
+  <!-- Hidden File Input for Signature Replacement -->
+  <input
+    id="signature-file-input"
+    type="file"
+    accept="image/png, image/jpeg"
+    class="hidden"
+    aria-label="Unggah tanda tangan baru"
+  />
+
+  <!-- Manual Signature Modal -->
+  <div
+    id="signature-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4 no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="signature-modal-title"
+  >
+    <div class="w-full max-w-[440px] bg-apple-surface rounded-2xl border border-apple-border shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-apple-border flex items-center justify-between">
+        <div>
+          <h3 id="signature-modal-title" class="text-base font-semibold text-apple-text">Tanda Tangan Manual</h3>
+          <p class="text-xs text-apple-secondary mt-0.5">Goreskan tanda tangan Anda di area bawah ini</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeSignatureModal()"
+          class="p-1.5 rounded-lg text-apple-secondary hover:text-apple-text hover:bg-apple-bg transition"
+          aria-label="Tutup modal"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 bg-[#FAFAFC]">
+        <div class="relative w-full h-48 rounded-xl border border-dashed border-gray-300 bg-white overflow-hidden touch-none">
+          <canvas id="signature-pad" class="w-full h-full cursor-crosshair block"></canvas>
+          <div id="signature-pad-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-apple-secondary/60 select-none">
+            Tanda tangan di sini
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-apple-border bg-apple-surface flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onclick="clearSignaturePad()"
+          class="py-2 px-3.5 rounded-xl border border-apple-border bg-apple-surface hover:bg-apple-bg text-xs font-semibold text-apple-secondary hover:text-apple-text transition"
+        >
+          Bersihkan
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="closeSignatureModal()"
+            class="py-2 px-3.5 rounded-xl bg-apple-bg hover:bg-[#EAEAEF] text-xs font-semibold text-apple-text transition"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onclick="saveManualSignature()"
+            class="py-2 px-4 rounded-xl bg-jnt-red hover:bg-jnt-redDark text-xs font-semibold text-white transition shadow-sm"
+          >
+            Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Message Box Container (Replaces alert()) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 no-print"
+  >
+    <div id="toast-content" class="bg-[#1D1D1F] text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <!-- Toast text injected dynamically -->
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Application State & Data Schema
+     * Populated strictly from the provided JSON specification.
+     */
+    const APP_DATA = {
+      app: {
+        name: "J&T Express Refund",
+        brand: "J&T Express",
+        version: "1.0.0"
+      },
+      refund: {
+        id: "JO0994751375",
+        status: "pending_review",
+        status_label: "Menunggu peninjauan",
+        total_amount: 30000000,
+        currency: "IDR",
+        recipient_count: 1
+      },
+      customer: {
+        name: "Achmad Bahrin Nada",
+        phone: "6281559884250",
+        address: "Tokoh Bihil, jl. raya mojo, mojo, kediri, jawa timur 64162"
+      },
+      sender: {
+        bank: "Artha Graha",
+        bank_name: "Bank Artha Graha Internasional",
+        bank_logo: "https://upload.wikimedia.org/wikipedia/commons/d/d1/Bank_Artha_Graha_Internasional.png",
+        name: "JNT Express",
+        account_number: "9999088247295342"
+      },
+      refund_accounts: [
+        {
+          id: "refund_bank_1",
+          bank: "BCA",
+          account_number: "03326939035",
+          account_holder: "Achmad Bahrinnada",
+          amount: 30000000,
+          currency: "IDR",
+          transaction: {
+            type: "Pengembalian dana (refund)",
+            date: "13.27 7 12 2026",
+            reference_number: "58372914",
+            note: "Belum ada catatan",
+            status: "SUCCESS"
+          }
+        }
+      ],
+      signature: {
+        status: "saved",
+        status_label: "Tersimpan",
+        saved_at: "31/12/2026, 16.13.11",
+        url: "https://jezjupxysmctthvkrnpx.supabase.co/storage/v1/object/public/refund-signatures/JO0994751375/339ec06f-4c35-4cef-9ada-c918e63f2b3c.png"
+      }
+    };
+
+    const state = {
+      currentPage: 'refund_detail', // 'refund_detail' | 'transaction_review'
+      selectedAccountId: null
+    };
+
+    const SIGNATURE_STORAGE_KEY = 'jnt_refund_signature_JO0994751375';
+    let padCanvas = null;
+    let padCtx = null;
+    let isDrawing = false;
+    let hasDrawn = false;
+
+    /**
+     * Loads saved signature from localStorage if available.
+     */
+    function loadSignatureFromStorage() {
+      try {
+        const raw = localStorage.getItem(SIGNATURE_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.url) {
+          APP_DATA.signature.url = saved.url;
+          APP_DATA.signature.saved_at = saved.saved_at || getFormattedNow();
+          APP_DATA.signature.status = 'saved';
+          APP_DATA.signature.status_label = 'Tersimpan';
+        }
+      } catch (err) {
+        console.warn('Gagal memuat tanda tangan dari localStorage:', err);
+      }
+    }
+
+    /**
+     * Saves signature data URL and timestamp to localStorage.
+     */
+    function persistSignatureToStorage(dataUrl, savedAt) {
+      try {
+        localStorage.setItem(
+          SIGNATURE_STORAGE_KEY,
+          JSON.stringify({ url: dataUrl, saved_at: savedAt })
+        );
+      } catch (err) {
+        console.warn('Gagal menyimpan tanda tangan ke localStorage:', err);
+      }
+    }
+
+    /**
+     * Initializes the manual signature canvas with DPR scaling and mouse/touch listeners.
+     */
+    function initSignaturePad() {
+      padCanvas = document.getElementById('signature-pad');
+      if (!padCanvas) return;
+
+      const rect = padCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      padCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      padCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+      padCtx = padCanvas.getContext('2d');
+      padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      padCtx.lineCap = 'round';
+      padCtx.lineJoin = 'round';
+      padCtx.lineWidth = 2.4;
+      padCtx.strokeStyle = '#1D1D1F';
+
+      const getPoint = (e) => {
+        const r = padCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        hasDrawn = true;
+        const hint = document.getElementById('signature-pad-hint');
+        if (hint) hint.classList.add('hidden');
+        const pt = getPoint(e);
+        padCtx.beginPath();
+        padCtx.moveTo(pt.x, pt.y);
+      };
+
+      const draw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pt = getPoint(e);
+        padCtx.lineTo(pt.x, pt.y);
+        padCtx.stroke();
+      };
+
+      const endDraw = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        padCtx.closePath();
+      };
+
+      padCanvas.onmousedown = startDraw;
+      padCanvas.onmousemove = draw;
+      window.onmouseup = endDraw;
+
+      padCanvas.ontouchstart = startDraw;
+      padCanvas.ontouchmove = draw;
+      padCanvas.ontouchend = endDraw;
+      padCanvas.ontouchcancel = endDraw;
+    }
+
+    function openSignatureModal() {
+      const modal = document.getElementById('signature-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      hasDrawn = false;
+      const hint = document.getElementById('signature-pad-hint');
+      if (hint) hint.classList.remove('hidden');
+      setTimeout(() => initSignaturePad(), 30);
+    }
+
+    function closeSignatureModal() {
+      const modal = document.getElementById('signature-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function clearSignaturePad() {
+      if (!padCanvas || !padCtx) return;
+      const dpr = window.devicePixelRatio || 1;
+      padCtx.clearRect(0, 0, padCanvas.width / dpr, padCanvas.height / dpr);
+      hasDrawn = false;
+      const hint = document.getElementById('signature-pad-hint');
+      if (hint) hint.classList.remove('hidden');
+    }
+
+    function saveManualSignature() {
+      if (!padCanvas || !hasDrawn) {
+        showToast('Silakan goreskan tanda tangan terlebih dahulu.');
+        return;
+      }
+      const dataUrl = padCanvas.toDataURL('image/png');
+      const savedAt = getFormattedNow();
+      APP_DATA.signature.url = dataUrl;
+      APP_DATA.signature.saved_at = savedAt;
+      APP_DATA.signature.status = 'saved';
+      APP_DATA.signature.status_label = 'Tersimpan';
+      persistSignatureToStorage(dataUrl, savedAt);
+      closeSignatureModal();
+      render();
+      showToast('Tanda tangan manual disimpan.');
+    }
+
+    /**
+     * Formats numbers as Indonesian Rupiah (IDR).
+     */
+    function formatIDR(amount) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(amount);
+    }
+
+    /**
+     * Shows a non-blocking toast notification.
+     */
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const content = document.getElementById('toast-content');
+      content.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2800);
+    }
+
+    /**
+     * Formats current date/time in DD/MM/YYYY, HH.mm.ss (id-ID).
+     */
+    function getFormattedNow() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy}, ${hh}.${min}.${ss}`;
+    }
+
+    /**
+     * Navigation helper
+     */
+    function navigateTo(page, params = {}) {
+      state.currentPage = page;
+      if (params.account_id) {
+        state.selectedAccountId = params.account_id;
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Triggers the hidden signature file picker.
+     */
+    function triggerSignatureUpload() {
+      const input = document.getElementById('signature-file-input');
+      if (input) input.click();
+    }
+
+    /**
+     * Handles signature file selection and updates preview state.
+     */
+    function setupSignatureListener() {
+      const input = document.getElementById('signature-file-input');
+      input.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        if (!['image/png', 'image/jpeg'].includes(file.type)) {
+          showToast('Format file harus PNG atau JPEG.');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          const savedAt = getFormattedNow();
+          APP_DATA.signature.url = dataUrl;
+          APP_DATA.signature.saved_at = savedAt;
+          APP_DATA.signature.status = 'saved';
+          APP_DATA.signature.status_label = 'Tersimpan';
+          persistSignatureToStorage(dataUrl, savedAt);
+          render();
+          showToast('Tanda tangan berhasil diperbarui & disimpan.');
+        };
+        reader.readAsDataURL(file);
+        input.value = '';
+      });
+    }
+
+    /**
+     * Handles sharing transaction details with fallback to clipboard copy.
+     */
+    async function shareTransaction(account) {
+      const shareText = [
+        `J&T EXPRESS - REVIEW TRANSAKSI`,
+        `Status: ${account.transaction.status}`,
+        `No. Refund: ${APP_DATA.refund.id}`,
+        `No. Referensi: ${account.transaction.reference_number}`,
+        `Tanggal: ${account.transaction.date}`,
+        `Penerima: ${account.bank} - ${account.account_holder} (${account.account_number})`,
+        `Nominal: ${formatIDR(account.amount)}`
+      ].join('\n');
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Review Transaksi - J&T Express',
+            text: shareText
+          });
+          return;
+        } catch (err) {
+          // User cancelled share or share not supported in iframe, fall through to copy
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Clipboard fallback using execCommand('copy') for iframe compatibility
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareText;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('Ringkasan transaksi disalin ke clipboard.');
+      } catch (e) {
+        showToast('Gagal menyalin ringkasan transaksi.');
+      }
+    }
+
+    /**
+     * Renders the primary Refund Detail page.
+     */
+    function renderRefundDetail() {
+      const { refund, customer, sender, refund_accounts, signature } = APP_DATA;
+
+      const accountsHtml = refund_accounts.map((acc) => `
+        <div class="bg-apple-surface rounded-card border border-apple-border p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition hover:border-gray-300">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-md bg-gray-100 text-apple-text">
+                  ${acc.bank}
+                </span>
+                <span class="text-xs text-apple-secondary">Rekening Tujuan</span>
+              </div>
+              <p class="text-[15px] font-semibold text-apple-text leading-snug">${acc.account_holder}</p>
+              <p class="text-sm text-apple-secondary tabular-nums mt-0.5">${acc.account_number}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-apple-secondary mb-0.5">Nominal</p>
+              <p class="text-base font-semibold text-apple-text tabular-nums">${formatIDR(acc.amount)}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="navigateTo('transaction_review', { account_id: '${acc.id}' })"
+            class="w-full mt-1 py-2.5 px-4 rounded-xl bg-apple-bg hover:bg-[#EAEAEF] active:scale-[0.99] text-jnt-red text-sm font-semibold transition flex items-center justify-center gap-1.5"
+          >
+            <span>Review Transaksi</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 18 6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+      `).join('');
+
+      const summaryItemsHtml = refund_accounts.map((acc) => `
+        <div class="flex items-center justify-between text-sm py-1">
+          <span class="text-apple-secondary">${acc.bank}</span>
+          <span class="font-medium text-apple-text tabular-nums">${formatIDR(acc.amount)}</span>
+        </div>
+      `).join('');
+
+      return `
+        <div class="view-enter space-y-4">
+          <!-- Brand Header -->
+          <header class="px-1 pt-1 pb-2 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-jnt-red"></span>
+                <span class="text-xs font-bold tracking-wider uppercase text-jnt-red">J&amp;T Express</span>
+              </div>
+              <h1 class="text-2xl font-semibold tracking-tight text-apple-text mt-1">Informasi Refund</h1>
+              <p class="text-sm text-apple-secondary">Detail pengembalian dana</p>
+            </div>
+          </header>
+
+          <!-- Summary Card -->
+          <section class="bg-apple-surface rounded-card border border-apple-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] print-card">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-apple-border">
+              <div>
+                <p class="text-xs text-apple-secondary">Nomor Refund</p>
+                <p class="text-[15px] font-semibold text-apple-text tabular-nums mt-0.5">${refund.id}</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#FEF3C7] text-[#B7791F]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#B7791F]"></span>
+                ${refund.status_label}
+              </span>
+            </div>
+
+            <div class="py-4 border-b border-apple-border">
+              <p class="text-xs text-apple-secondary mb-1">Total Pengembalian</p>
+              <p class="text-3xl font-semibold tracking-tight text-apple-text tabular-nums">${formatIDR(refund.total_amount)}</p>
+            </div>
+
+            <div class="pt-3 flex items-center justify-between text-sm">
+              <span class="text-apple-secondary">Rekening Penerima Refund</span>
+              <span class="font-semibold text-apple-text tabular-nums">${refund.recipient_count}</span>
+            </div>
+          </section>
+
+          <!-- Customer Information -->
+          <section class="bg-apple-surface rounded-card border border-apple-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] print-card">
+            <h2 class="text-sm font-semibold text-apple-text mb-3">Data Pelanggan</h2>
+            <dl class="space-y-2.5 text-sm">
+              <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5">
+                <dt class="text-apple-secondary">Nama</dt>
+                <dd class="font-medium text-apple-text sm:text-right">${customer.name}</dd>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5 border-t border-apple-border/70 pt-2.5">
+                <dt class="text-apple-secondary">Nomor Telepon</dt>
+                <dd class="font-medium text-apple-text tabular-nums sm:text-right">${customer.phone}</dd>
+              </div>
+              <div class="flex flex-col gap-0.5 border-t border-apple-border/70 pt-2.5">
+                <dt class="text-apple-secondary">Alamat</dt>
+                <dd class="font-medium text-apple-text leading-relaxed">${customer.address}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Sender Bank Account -->
+          <section class="bg-apple-surface rounded-card border border-apple-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] print-card">
+            <h2 class="text-sm font-semibold text-apple-text mb-3">Rekening Pengirim</h2>
+            <dl class="space-y-2.5 text-sm">
+              <div class="flex justify-between gap-2">
+                <dt class="text-apple-secondary">Bank</dt>
+                <dd class="font-medium text-apple-text text-right">${sender.bank}</dd>
+              </div>
+              <div class="flex justify-between gap-2 border-t border-apple-border/70 pt-2.5">
+                <dt class="text-apple-secondary">Nomor Rekening</dt>
+                <dd class="font-medium text-apple-text tabular-nums text-right">${sender.account_number}</dd>
+              </div>
+              <div class="flex justify-between gap-2 border-t border-apple-border/70 pt-2.5">
+                <dt class="text-apple-secondary">Nama Pemilik Rekening</dt>
+                <dd class="font-medium text-apple-text text-right">${sender.name}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Refund Accounts List -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-sm font-semibold text-apple-text">Rekening Refund</h2>
+              <span class="text-xs text-apple-secondary">${refund_accounts.length} Rekening</span>
+            </div>
+            <div class="space-y-3">
+              ${accountsHtml}
+            </div>
+          </section>
+
+          <!-- Customer Signature -->
+          <section class="bg-apple-surface rounded-card border border-apple-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] print-card">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold text-apple-text">Tanda Tangan Customer</h2>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[#E8F5E9] text-apple-success">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                ${signature.status_label}
+              </span>
+            </div>
+
+            <div class="w-full h-36 rounded-xl border border-dashed border-apple-border bg-[#FAFAFC] flex items-center justify-center p-3 overflow-hidden">
+              <img
+                src="${signature.url}"
+                alt="Tanda tangan customer"
+                class="max-h-full max-w-full object-contain"
+                onerror="this.onerror=null; this.src='https://placehold.co/320x120/FAFAFC/86868B?text=Tanda+Tangan+Tersimpan';"
+              />
+            </div>
+
+            <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p class="text-xs text-apple-secondary tabular-nums">
+                Tersimpan pada ${signature.saved_at}
+              </p>
+              <div class="flex items-center gap-2 no-print">
+                <button
+                  type="button"
+                  onclick="openSignatureModal()"
+                  class="py-2 px-3.5 rounded-xl bg-jnt-red hover:bg-jnt-redDark active:scale-[0.98] text-xs font-semibold text-white transition"
+                >
+                  Tanda Tangan Manual
+                </button>
+                <button
+                  type="button"
+                  onclick="triggerSignatureUpload()"
+                  class="py-2 px-3.5 rounded-xl border border-apple-border bg-apple-surface hover:bg-apple-bg active:scale-[0.98] text-xs font-semibold text-apple-text transition"
+                >
+                  Unggah
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Financial Summary -->
+          <section class="bg-apple-surface rounded-card border border-apple-border p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] print-card">
+            <h2 class="text-sm font-semibold text-apple-text mb-3">Ringkasan Total</h2>
+            <div class="space-y-1 pb-3 border-b border-apple-border">
+              ${summaryItemsHtml}
+            </div>
+            <div class="pt-3 flex items-baseline justify-between">
+              <span class="text-sm font-semibold text-apple-text">Grand Total</span>
+              <span class="text-2xl font-semibold tracking-tight text-apple-text tabular-nums">${formatIDR(refund.total_amount)}</span>
+            </div>
+          </section>
+
+          <!-- Footer -->
+          <footer class="text-center pt-2 pb-4 text-xs text-apple-secondary">
+            &copy; 2026 J&amp;T Express &middot; Informasi Refund
+          </footer>
+        </div>
+      `;
+    }
+
+    /**
+     * Renders the Transaction Review page for the selected refund account.
+     */
+    function renderTransactionReview() {
+      const account = APP_DATA.refund_accounts.find((a) => a.id === state.selectedAccountId) || APP_DATA.refund_accounts[0];
+      const { sender } = APP_DATA;
+
+      return `
+        <div class="view-enter space-y-4">
+          <!-- Navigation Bar -->
+          <div class="flex items-center justify-between no-print">
+            <button
+              type="button"
+              onclick="navigateTo('refund_detail')"
+              class="inline-flex items-center gap-1.5 py-2 pr-3 pl-1.5 -ml-1.5 rounded-xl text-sm font-medium text-apple-text hover:bg-black/5 active:scale-[0.98] transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-jnt-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+              <span>Kembali</span>
+            </button>
+            <span class="text-xs font-medium text-apple-secondary">Review Transaksi</span>
+          </div>
+
+          <!-- Printable Review Container -->
+          <div class="bg-apple-surface rounded-card border border-apple-border overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.04)] print-card">
+            <!-- Branding Header -->
+            <div class="px-5 pt-6 pb-5 border-b border-apple-border bg-gradient-to-b from-white to-[#FAFAFC] text-center">
+              <div class="h-10 flex items-center justify-center mb-3">
+                <img
+                  src="${sender.bank_logo}"
+                  alt="${sender.bank_name}"
+                  class="max-h-10 max-w-[180px] object-contain"
+                  onerror="this.onerror=null; this.src='https://placehold.co/180x40/FFFFFF/1D1D1F?text=Artha+Graha';"
+                />
+              </div>
+              <p class="text-[11px] font-bold tracking-[0.18em] text-jnt-red uppercase">JNT EXPRESS</p>
+              <p class="text-[11px] font-medium tracking-[0.14em] text-apple-secondary uppercase mt-0.5">Pengembalian Dana</p>
+
+              <div class="mt-4 pt-4 border-t border-apple-border/70">
+                <h1 class="text-lg font-semibold tracking-tight text-apple-text">REVIEW TRANSAKSI</h1>
+                <p class="text-xs text-apple-secondary mt-0.5">Ringkasan transaksi untuk ditinjau</p>
+                <div class="mt-3">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E8F5E9] text-apple-success tracking-wide">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    ${account.transaction.status}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Content Sections -->
+            <div class="p-5 space-y-5">
+              <!-- Transaction Info -->
+              <section>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-apple-secondary mb-2.5">Informasi Transaksi</h2>
+                <dl class="space-y-2.5 text-sm">
+                  <div class="flex justify-between gap-3">
+                    <dt class="text-apple-secondary">Jenis transaksi</dt>
+                    <dd class="font-medium text-apple-text text-right">${account.transaction.type}</dd>
+                  </div>
+                  <div class="flex justify-between gap-3 border-t border-apple-border/60 pt-2.5">
+                    <dt class="text-apple-secondary">Tanggal transaksi</dt>
+                    <dd class="font-medium text-apple-text tabular-nums text-right">${account.transaction.date}</dd>
+                  </div>
+                  <div class="flex justify-between gap-3 border-t border-apple-border/60 pt-2.5">
+                    <dt class="text-apple-secondary">Nomor referensi</dt>
+                    <dd class="font-medium text-apple-text tabular-nums text-right">${account.transaction.reference_number}</dd>
+                  </div>
+                  <div class="flex justify-between gap-3 border-t border-apple-border/60 pt-2.5">
+                    <dt class="text-apple-secondary">Catatan transaksi</dt>
+                    <dd class="font-medium text-apple-text text-right">${account.transaction.note}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <hr class="border-apple-border" />
+
+              <!-- Sender Info -->
+              <section>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-apple-secondary mb-2.5">Informasi Pengirim</h2>
+                <dl class="space-y-2.5 text-sm">
+                  <div class="flex justify-between gap-3">
+                    <dt class="text-apple-secondary">Bank pengirim</dt>
+                    <dd class="font-medium text-apple-text text-right">${sender.bank}</dd>
+                  </div>
+                  <div class="flex justify-between gap-3 border-t border-apple-border/60 pt-2.5">
+                    <dt class="text-apple-secondary">Nama pengirim</dt>
+                    <dd class="font-medium text-apple-text text-right">${sender.name}</dd>
+                  </div>
+                  <div class="flex justify-between gap-3 border-t border-apple-border/60 pt-2.5">
+                    <dt class="text-apple-secondary">Nomor rekening</dt>
+                    <dd class="font-medium text-apple-text tabular-nums text-right">${sender.account_number}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <hr class="border-apple-border" />
+
+              <!-- Recipient Info -->
+              <section>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-apple-secondary mb-2.5">Informasi Penerima</h2>
+                <dl class="space-y-2.5 text-sm">
+                  <div class="flex justify-between gap-3">
+                    <dt class="text-apple-secondary">Bank penerima</dt>
+                    <dd class="font-medium text-apple-text text-right">${account.bank}</dd>
+                  </div>
+                  <div class="flex justify-between gap-3 border-t border-apple-border/60 pt-2.5">
+                    <dt class="text-apple-secondary">Nama penerima</dt>
+                    <dd class="font-medium text-apple-text text-right">${account.account_holder}</dd>
+                  </div>
+                  <div class="flex justify-between gap-3 border-t border-apple-border/60 pt-2.5">
+                    <dt class="text-apple-secondary">Nomor rekening</dt>
+                    <dd class="font-medium text-apple-text tabular-nums text-right">${account.account_number}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <!-- Detail Nominal -->
+              <section class="rounded-xl bg-apple-bg p-4 text-center">
+                <p class="text-xs text-apple-secondary mb-1">Nominal refund</p>
+                <p class="text-3xl font-semibold tracking-tight text-apple-text tabular-nums">${formatIDR(account.amount)}</p>
+                <p class="text-[11px] font-bold tracking-[0.16em] text-jnt-red uppercase mt-2">JNT EXPRESS</p>
+              </section>
+
+              <!-- Disclaimer Notice -->
+              <div class="rounded-xl border border-apple-border bg-[#FAFAFC] p-3.5 text-xs text-apple-secondary leading-relaxed">
+                Review transaksi ini merupakan ringkasan informasi refund berdasarkan data yang tersimpan pada sistem dan bukan konfirmasi penerbitan bukti transfer oleh bank.
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-3 no-print pt-1">
+            <button
+              type="button"
+              onclick="window.print()"
+              class="py-3 px-4 rounded-xl bg-apple-surface border border-apple-border hover:bg-apple-bg active:scale-[0.98] text-sm font-semibold text-apple-text transition flex items-center justify-center gap-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              <span>Cetak / PDF</span>
+            </button>
+            <button
+              type="button"
+              id="btn-share-transaction"
+              class="py-3 px-4 rounded-xl bg-jnt-red hover:bg-jnt-redDark active:scale-[0.98] text-sm font-semibold text-white transition flex items-center justify-center gap-2 shadow-sm"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              <span>Bagikan</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Main Render Loop
+     */
+    function render() {
+      const app = document.getElementById('app');
+      if (state.currentPage === 'transaction_review') {
+        app.innerHTML = renderTransactionReview();
+        const shareBtn = document.getElementById('btn-share-transaction');
+        if (shareBtn) {
+          const account = APP_DATA.refund_accounts.find((a) => a.id === state.selectedAccountId) || APP_DATA.refund_accounts[0];
+          shareBtn.addEventListener('click', () => shareTransaction(account));
+        }
+      } else {
+        app.innerHTML = renderRefundDetail();
+      }
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSignatureFromStorage();
+      setupSignatureListener();
+      render();
+    });
+  </script>
+</body>
+</html>
