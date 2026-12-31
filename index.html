@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Informasi Refund - JNE Express</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,21 +19,21 @@
           },
           colors: {
             jne: {
-              red: '#D71920',
-              redDark: '#B5141A',
+              red: '#0066B3',
+              redDark: '#004F8A',
             },
             apple: {
-              bg: '#F5F5F7',
+              bg: '#F4F6F8',
               surface: '#FFFFFF',
-              text: '#1D1D1F',
-              secondary: '#86868B',
-              border: '#E5E5EA',
-              success: '#248A3D',
-              warning: '#B7791F',
+              text: '#1D2939',
+              secondary: '#667085',
+              border: '#E4E7EC',
+              success: '#16803C',
+              warning: '#A65D03',
             }
           },
           borderRadius: {
-            card: '14px',
+            card: '18px',
           }
         }
       }
@@ -43,8 +43,10 @@
     html,
     body {
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       margin: 0;
+      touch-action: pan-x pan-y;
+      overscroll-behavior: none;
     }
 
     *,
@@ -57,8 +59,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      background-color: #F5F5F7;
-      color: #1D1D1F;
+      background-color: #F4F6F8;
+      color: #1D2939;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
@@ -66,8 +68,109 @@
     #app {
       width: 100%;
       max-width: 500px;
-      min-height: 100%;
-      padding: 16px;
+      min-height: 100vh;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    }
+
+    #app section {
+      box-shadow: 0 2px 8px rgba(16, 24, 40, 0.045);
+    }
+
+    /* JNE-inspired mobile app shell and card surfaces. */
+    body {
+      background: #F2F4F7;
+    }
+
+    #app {
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+
+    .jne-mobile-header {
+      position: relative;
+      overflow: hidden;
+      margin: calc(-1 * max(16px, env(safe-area-inset-top))) -16px 0;
+      padding: max(25px, calc(env(safe-area-inset-top) + 18px)) 20px 22px;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #0878C9 0%, #004F8A 100%);
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 8px 20px rgba(0, 79, 138, 0.2);
+    }
+
+    .jne-mobile-header::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      top: -76px;
+      right: -30px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 50%;
+      box-shadow: 0 0 0 18px rgba(255, 255, 255, 0.045), 0 0 0 38px rgba(255, 255, 255, 0.035);
+      pointer-events: none;
+    }
+
+    .jne-mobile-header h1,
+    .jne-mobile-header p,
+    .jne-mobile-header span {
+      color: #FFFFFF !important;
+    }
+
+    #app section.bg-apple-surface {
+      border-radius: 18px;
+      border-color: #E8EBEF;
+      box-shadow: 0 3px 12px rgba(25, 35, 50, 0.055);
+    }
+
+    #app button {
+      transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    #app button.bg-jne-red {
+      box-shadow: 0 4px 10px rgba(0, 102, 179, 0.2);
+    }
+
+    .bottomAction {
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -5px 18px rgba(25, 35, 50, 0.09);
+    }
+
+    /* Keep card content readable when bank numbers or labels are long. */
+    #app dl > div {
+      min-width: 0;
+    }
+
+    #app dl dd {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    #app dl > div.flex.justify-between {
+      align-items: flex-start;
+    }
+
+    #app .mobile-card-action {
+      min-height: 44px;
+    }
+
+    @media (max-width: 380px) {
+      #app { padding-left: 12px; padding-right: 12px; }
+      #app section.rounded-card { padding-left: 14px; padding-right: 14px; }
+      .jne-mobile-header { margin-left: -12px; margin-right: -12px; padding-left: 16px; padding-right: 16px; }
+      .bottomAction { padding-left: 12px !important; padding-right: 12px !important; }
+    }
+
+    #app button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #app button:focus-visible,
+    #signature-modal button:focus-visible {
+      outline: 3px solid rgba(0, 102, 179, 0.32);
+      outline-offset: 2px;
+    }
+
+    .bottomAction {
+      padding-bottom: max(16px, env(safe-area-inset-bottom)) !important;
     }
 
     .tabular-nums {
@@ -615,7 +718,7 @@
           <button
             type="button"
             onclick="navigateTo('transaction_review', { account_id: '${acc.id}' })"
-            class="w-full mt-1 py-2.5 px-4 rounded-xl bg-apple-bg hover:bg-[#EAEAEF] active:scale-[0.99] text-jne-red text-sm font-semibold transition flex items-center justify-center gap-1.5"
+            class="mobile-card-action w-full mt-1 py-2.5 px-4 rounded-xl bg-apple-bg hover:bg-[#EAEAEF] active:scale-[0.99] text-jne-red text-sm font-semibold transition flex items-center justify-center gap-1.5"
           >
             <span>Review Transaksi</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -634,15 +737,15 @@
 
       return `
         <div class="view-enter space-y-4 pb-28">
-          <!-- Brand Header -->
-          <header class="px-1 pt-1 pb-2 flex items-center justify-between">
-            <div>
+          <!-- JNE mobile app header -->
+          <header class="jne-mobile-header">
+            <div class="relative z-10">
               <div class="flex items-center gap-2">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-jne-red"></span>
-                <span class="text-xs font-bold tracking-wider uppercase text-jne-red">JNE Express</span>
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 text-xs font-extrabold tracking-tight text-white">JNE</span>
+                <span class="text-xs font-bold tracking-[0.16em] uppercase text-white">JNE Express</span>
               </div>
-              <h1 class="text-2xl font-semibold tracking-tight text-apple-text mt-1">Informasi Refund</h1>
-              <p class="text-sm text-apple-secondary">Detail pengembalian dana</p>
+              <h1 class="text-2xl font-semibold tracking-tight text-white mt-4">Informasi Refund</h1>
+              <p class="text-sm text-white/80 mt-1">Detail pengembalian dana</p>
             </div>
           </header>
 
@@ -978,6 +1081,23 @@
         app.innerHTML = renderRefundDetail();
       }
     }
+
+    // Block common browser zoom gestures while keeping normal page scrolling available.
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((eventName) => {
+      document.addEventListener(eventName, (event) => event.preventDefault(), { passive: false });
+    });
+    document.addEventListener('touchmove', (event) => {
+      if (event.touches && event.touches.length > 1) event.preventDefault();
+    }, { passive: false });
+    document.addEventListener('wheel', (event) => {
+      if (event.ctrlKey || event.metaKey) event.preventDefault();
+    }, { passive: false });
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && ['+', '-', '=', '0'].includes(event.key)) {
+        event.preventDefault();
+      }
+    });
+    document.addEventListener('dblclick', (event) => event.preventDefault());
 
     // Initialize App
     window.addEventListener('DOMContentLoaded', () => {
